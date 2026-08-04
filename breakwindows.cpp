@@ -51,7 +51,7 @@ void breakWindows::timeforBreak(int time)
     break_updown = QTime(0, time, 0);
     sizeFont.setPixelSize(70);
     lb_timeDown->setFont(sizeFont);
-    lb_timeDown->setText(break_updown.toString("Осталось времени на перерыв: mm:ss"));
+    lb_timeDown->setText(break_updown.toString(tr("Осталось времени на перерыв: mm:ss")));
     timerDown->start(1000);
 }
 
@@ -76,7 +76,7 @@ void breakWindows::timeDown()
     isSoundPlay = false;
 
     break_updown = break_updown.addSecs(-1);
-    lb_timeDown->setText(break_updown.toString("Осталось времени на перерыв: mm:ss"));
+    lb_timeDown->setText(break_updown.toString(tr("Осталось времени на перерыв: mm:ss")));
 }
 
 void breakWindows::closeEvent(QCloseEvent *event){
@@ -101,7 +101,7 @@ void breakWindows::keyPressEvent(QKeyEvent *event)
 void breakWindows::emergencyExit() // Экстренный выход из программы  надо ли оно, пока что под вопросом
 {
     QMessageBox::StandardButton emergencyEx;
-    emergencyEx = QMessageBox::warning(this,"Экстренный Выход", "Приложение полностью закроется и вам придется настраивать все заново, Вы уверены что хотите выйти?", QMessageBox::Yes | QMessageBox::No);
+    emergencyEx = QMessageBox::warning(this,tr("Экстренный Выход"), tr("Приложение полностью закроется и вам придется настраивать все заново, Вы уверены что хотите выйти?"), QMessageBox::Yes | QMessageBox::No);
     if(emergencyEx == QMessageBox::Yes){
         qApp->exit();
     }

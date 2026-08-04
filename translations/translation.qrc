@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/translation_en">
+        <file>BreakTime_en.qm</file>
+    </qresource>
+</RCC>

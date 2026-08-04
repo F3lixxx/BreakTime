@@ -35,6 +35,21 @@ MainWindow::MainWindow(QWidget *parent)
     lo_buttons_h = new QHBoxLayout(); //Четвёртый горизонтальный layout (кнопки)
     timetracker = new screentimetracker(this);
 
+    //
+
+    pb_language = new QToolButton(this);
+    pb_language->setObjectName("pb_language");
+    pb_language->setText(currentLang == "ru" ? "EN" : "RU");
+    // pb_language->setText("EN"); // будет показывать язык, НА который можно переключиться
+    pb_language->setToolTip(tr("Переключить язык"));
+    pb_language->setAutoRaise(true);
+    pb_language->setCursor(Qt::PointingHandCursor);
+
+
+    connect(pb_language, &QToolButton::clicked, this, &MainWindow::on_pb_language_clicked);
+
+    //
+
     //контейнер с виджетами
     auto makePairWidget = [&](QTextEdit *te, QSpinBox *sb, const QString& name ){
         QWidget *pairWidget = new QWidget(this);
@@ -60,7 +75,7 @@ MainWindow::MainWindow(QWidget *parent)
     pb_dataBase->setObjectName("pb_database");
     pb_dataBase->setIcon(QIcon(":/styles/qss/stats.png"));
     pb_dataBase->setIconSize(QSize(30, 30));
-    pb_dataBase->setToolTip("Экранное время");
+    pb_dataBase->setToolTip(tr("Экранное время"));
     pb_dataBase->setAutoRaise(true); // убирает рамку кнопки, пока на неё не наведёшься — выглядит как иконка, а не кнопка
     pb_dataBase->setCursor(Qt::PointingHandCursor);
 
@@ -91,6 +106,7 @@ MainWindow::MainWindow(QWidget *parent)
     lo_buttons_h->addWidget(pb_start_stop);
     lo_buttons_h->addWidget(pb_reset);
     lo_buttons_h->addWidget(pb_dataBase);
+    lo_buttons_h->addWidget(pb_language);
     lo_widgetsBorder->addLayout(lo_buttons_h);
 
     //добавление статусбара и настройка
@@ -106,13 +122,13 @@ MainWindow::MainWindow(QWidget *parent)
     repeatsPair->setMaximumHeight(70);
     te_repeats->setReadOnly(true);
     te_repeats->setFontPointSize(18);
-    te_repeats->setText("Количество перерывов: ");
+    te_repeats->setText(tr("Количество перерывов: "));
     te_repeats->setAlignment(Qt::AlignCenter);
     te_repeats->setMinimumHeight(50);
     te_repeats->setMaximumHeight(50);
 
     sb_repeats->setFixedSize(120, 50);
-    sb_repeats->setWordForms({"раз", "раза", "раз"});
+    sb_repeats->setWordForms({tr("раз"), tr("раза"), tr("раз")});
     sb_repeats->setRange(1, 1440);
     QLineEdit *le_edit = sb_repeats->getlineEdit();
     if(le_edit){
@@ -127,13 +143,13 @@ MainWindow::MainWindow(QWidget *parent)
     workTimePair->setMaximumHeight(70);
     te_work_time->setReadOnly(true);
     te_work_time->setFontPointSize(18);
-    te_work_time->setText("Время работы: ");
+    te_work_time->setText(tr("Время работы: "));
     te_work_time->setAlignment(Qt::AlignCenter);
     te_work_time->setMinimumHeight(50);
     te_work_time->setMaximumHeight(50);
 
     sb_work_time->setFixedSize(120, 50);
-    sb_work_time->setSuffix("мин");
+    sb_work_time->setSuffix(tr("мин"));
     sb_work_time->setRange(1, 60);
     sb_work_time->setSingleStep(1);
     sb_work_time->setMinimumHeight(50);
@@ -145,13 +161,13 @@ MainWindow::MainWindow(QWidget *parent)
     breakTimePair->setMaximumHeight(70);
     te_break_time->setReadOnly(true);
     te_break_time->setFontPointSize(18);
-    te_break_time->setText("Время перерыва: ");
+    te_break_time->setText(tr("Время перерыва: "));
     te_break_time->setAlignment(Qt::AlignCenter);
     te_break_time->setMinimumHeight(50);
     te_break_time->setMaximumHeight(50);
 
     sb_break_time->setFixedSize(120, 50);
-    sb_break_time->setSuffix("мин");
+    sb_break_time->setSuffix(tr("мин"));
     sb_break_time->setRange(1, 60);
     sb_break_time->setSingleStep(1);
     sb_break_time->setMinimumHeight(50);
@@ -159,7 +175,7 @@ MainWindow::MainWindow(QWidget *parent)
     //Конец настройки
 
     //Настройка виджетов главной надписи и времени
-    lb_planner->setText("Планировщик работы");
+    lb_planner->setText(tr("Планировщик работы"));
     lb_planner->setAlignment(Qt::AlignCenter);
     lb_planner->setMaximumHeight(50);
     lb_time->setText("00:00");
@@ -168,8 +184,8 @@ MainWindow::MainWindow(QWidget *parent)
     //Конец Настройки
 
     //Настройка виджетов кнопок
-    pb_start_stop->setText("Старт");
-    pb_reset->setText("Сброс");
+    pb_start_stop->setText(tr("Старт"));
+    pb_reset->setText(tr("Сброс"));
     // pb_dataBase->setText("Активность программ");
     //Конец настройки
 
@@ -187,6 +203,68 @@ MainWindow::~MainWindow()
 {
     delete ui;
 }
+
+
+void MainWindow::on_pb_language_clicked()
+{
+    QSettings settings("F3lixxx", "BreakTime");
+    QString currentLang = settings.value("language", "ru").toString();
+    QString newLang = (currentLang == "ru") ? "en" : "ru";
+
+    applyLanguage(newLang);
+    settings.setValue("language", newLang);
+}
+
+void MainWindow::applyLanguage(const QString &langCode)
+{
+    static QTranslator *translator = nullptr;
+
+    if (translator) {
+        qApp->removeTranslator(translator);
+        delete translator;
+        translator = nullptr;
+    }
+
+    if (langCode != "ru") { // для русского перевод не нужен — это язык по умолчанию в коде
+        translator = new QTranslator(qApp);
+        bool loaded = translator->load(":/translations/BreakTime_" + langCode + ".qm");
+        qDebug() << "Загрузка перевода" << langCode << "результат:" << loaded;
+        if (translator->load(":/translations/BreakTime_" + langCode + ".qm")) {
+            qApp->installTranslator(translator);
+            bool installed = qApp->installTranslator(translator);
+            qDebug() << "Установка транслятора:" << installed;
+        } else {
+            qDebug() << "Не удалось загрузить перевод для языка:" << langCode;
+        }
+    }
+
+    // Обновляем текст кнопки — показываем язык, на который МОЖНО переключиться
+    pb_language->setText(langCode == "ru" ? "EN" : "RU");
+}
+
+void MainWindow::changeEvent(QEvent *event)
+{
+    if (event->type() == QEvent::LanguageChange) {
+        // Переприменяем все строки — раз твой UI создаётся программно (не через .ui для MainWindow),
+        // нужно вручную обновить каждый текст
+        lb_planner->setText(tr("Планировщик работы"));
+        te_repeats->setText(tr("Количество перерывов: "));
+        te_work_time->setText(tr("Время работы: "));
+        te_break_time->setText(tr("Время перерыва: "));
+        sb_work_time->setSuffix(tr("мин"));
+        sb_break_time->setSuffix(tr("мин"));
+        sb_repeats->setWordForms({tr("раз"), tr("раза"), tr("раз")});
+        pb_reset->setText(tr("Сброс"));
+
+        if (running) {
+            pb_start_stop->setText(tr("Пауза"));
+        } else {
+            pb_start_stop->setText(tr("Старт"));
+        }
+    }
+    QMainWindow::changeEvent(event);
+}
+
 
 void MainWindow::closeEvent(QCloseEvent * event)
 {
@@ -212,8 +290,8 @@ void MainWindow::trayIconActivated(QSystemTrayIcon::ActivationReason reason)
 void MainWindow::setTrayIconActions()
 {
     // Setting actions...
-    restoreAction = new QAction("Восстановить", this);
-    quitAction = new QAction("Выход", this);
+    restoreAction = new QAction(tr("Восстановить"), this);
+    quitAction = new QAction(tr("Выход"), this);
 
     // Connecting actions to slots...
     connect (restoreAction, SIGNAL(triggered()), this, SLOT(showNormal()));
@@ -228,7 +306,7 @@ void MainWindow::setTrayIconActions()
 void MainWindow::showTrayIcon()
 {
     // Создаём экземпляр класса и задаём его свойства
-    toolTipText = QString("Break Time\nНастройте таймер!");
+    toolTipText = QString(tr("Break Time\nНастройте таймер!"));
     trayIcon = new QSystemTrayIcon(this);
     QIcon trayImg(":/styles/qss/BreakTime.ico");
     trayIcon->setIcon(trayImg);
@@ -244,12 +322,12 @@ void MainWindow::showTrayIcon()
 
 void MainWindow::startTimer()
 {
-    toolTipText = QString("Break Time\nОсталось времени до перерыва: %1").arg(time_updown.toString("mm:ss"));
+    toolTipText = QString(tr("Break Time\nОсталось времени до перерыва: %1")).arg(time_updown.toString("mm:ss"));
 
     if (time_updown == QTime(0, 0, 0)) {
         timerDown->stop();
         breaktimefunc();
-        pb_start_stop->setText("Старт");
+        pb_start_stop->setText(tr("Старт"));
         pb_reset->isActiveWindow();
         sb_repeats->setEnabled(true);
         sb_work_time->setEnabled(true);
@@ -265,7 +343,7 @@ void MainWindow::startTimer()
 
     soundPlayed = false;
 
-    pb_start_stop->setText("Пауза");
+    pb_start_stop->setText(tr("Пауза"));
     // Уменьшаем время на одну секунду
     time_updown = time_updown.addSecs(-1);
     lb_time->setText(time_updown.toString("mm:ss"));
@@ -286,14 +364,14 @@ void MainWindow::on_pb_start_stop_clicked()
 
     if(running){
         timerDown->stop();
-        pb_start_stop->setText("Продолжить");
-        QString toolTipText = QString("Break Time\nТаймер на паузе");
+        pb_start_stop->setText(tr("Продолжить"));
+        QString toolTipText = QString(tr("Break Time\nТаймер на паузе"));
         trayIcon->setToolTip(toolTipText);
         running = false;
     } else {
         // Если таймер еще не был запущен — инициализируем
         if (time_updown == QTime(0, 0, 0)) {
-            ui->statusBar->showMessage("Редактирование отключено! нажмите 'Сброс' что бы настроить заново таймер", 5000);
+            ui->statusBar->showMessage(tr("Редактирование отключено! нажмите 'Сброс' что бы настроить заново таймер"), 5000);
             time_updown = QTime(0, min, 0);
         }
         timerDown->start(1000);
@@ -323,7 +401,7 @@ void MainWindow::stopSignal(bool timeStop) // Настройка циклов п
         timerDown->start(1000);
     } else {
         this->show();
-        QMessageBox::information(this, "Информация", "Все циклы завершены, при необходимости настройте программу заново!", QMessageBox::Ok);
+        QMessageBox::information(this, tr("Информация"), tr("Все циклы завершены, при необходимости настройте программу заново!"), QMessageBox::Ok);
         currentCycle = 0;  // сбрасываем на будущее
         sb_repeats->setEnabled(true);
         sb_work_time->setEnabled(true);
@@ -340,11 +418,11 @@ void MainWindow::on_pb_reset_clicked()
     sb_work_time->setEnabled(true);
     sb_break_time->setEnabled(true);
     pb_start_stop->setEnabled(true);
-    pb_start_stop->setText("Старт");
-    toolTipTextInReset = QString("Break Time\nТаймер сброшен, настройте и запустите таймер!");
+    pb_start_stop->setText(tr("Старт"));
+    toolTipTextInReset = QString(tr("Break Time\nТаймер сброшен, настройте и запустите таймер!"));
     trayIcon->setToolTip(toolTipTextInReset);
     running = false;
-    ui->statusBar->showMessage("Таймер сброшен! Настройте его сначала!", 3000);
+    ui->statusBar->showMessage(tr("Таймер сброшен! Настройте его сначала!"), 3000);
 }
 
 void MainWindow::on_pb_dataBase_clicked()

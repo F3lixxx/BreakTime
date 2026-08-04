@@ -7,7 +7,7 @@ screentimetracker::screentimetracker(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle("Экранное время");
+    setWindowTitle(tr("Экранное время"));
     resize(500, 400);
 
     layout_ = new QVBoxLayout(this);
@@ -18,14 +18,14 @@ screentimetracker::screentimetracker(QWidget *parent)
 
     table = new QTableWidget(this);
     table->setColumnCount(2);
-    table->setHorizontalHeaderLabels({"Программа", "Время использования"});
+    table->setHorizontalHeaderLabels({tr("Программа"), tr("Время использования")});
     table->horizontalHeader()->setStretchLastSection(true);
     table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
 
 
-    btnRefresh = new QPushButton("Обновить", this);
+    btnRefresh = new QPushButton(tr("Обновить"), this);
     btnRefresh->setObjectName("btn_refresh");
     connect(btnRefresh, &QPushButton::clicked, this, &screentimetracker::refreshData);
 
@@ -55,7 +55,7 @@ QString screentimetracker::formatDuration(qint64 totalSeconds) {
     int minutes = (totalSeconds % 3600) / 60;
     int seconds = totalSeconds % 60;
 
-    return QString("%1ч %2мин %3сек")
+    return QString(tr("%1ч %2мин %3сек"))
         .arg(hours)
         .arg(minutes, 2, 10, QChar('0'))
         .arg(seconds, 2, 10, QChar('0'));
@@ -96,7 +96,7 @@ void screentimetracker::tick()
     }
     else if(!isUserActive(240))
     {
-        currentApp = "Moved away";
+        currentApp = tr("Отошел");
         currentProcess = "__afk__";
     }
     else
@@ -142,35 +142,6 @@ void screentimetracker::commitBatch()
 
 void screentimetracker::initDataBase()
 {
-    // m_db = QSqlDatabase::addDatabase("QSQLITE");
-    // // m_db.setDatabaseName(QCoreApplication::applicationDirPath() + "/screentime.db");
-    // QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    // QDir().mkpath(appDataDir); // создаёт папку, если её ещё нет
-    // m_db.setDatabaseName(appDataDir + "/screentime.db");
-
-    // if(!m_db.open())
-    // {
-    //     qDebug() << ("Data Base is not open!") << m_db.lastError().text();
-    // }
-
-    // QSqlQuery pragmaQuery(m_db);
-    // if (!pragmaQuery.exec("PRAGMA journal_mode=WAL;")) {
-    //     qDebug() << "Не удалось включить WAL:" << pragmaQuery.lastError().text();
-    // }
-
-    // QSqlQuery query;
-    // QString createTable = "CREATE TABLE IF NOT EXISTS screen_intervals ("
-    //                       "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-    //                       "process_name TEXT, "
-    //                       "app_name TEXT, "
-    //                       "start_time DATETIME, "
-    //                       "end_time DATETIME, "
-    //                       "duration_seconds INTEGER)";
-
-    // if(!query.exec(createTable))
-    // {
-    //     qDebug() << "Table is not create" << query.lastError().text();
-    // }
     m_currentDate = QDate::currentDate().toString("yyyy-MM-dd");
 
     if (m_db.isOpen()) {
@@ -304,13 +275,13 @@ const QMap<QString, QString>& screentimetracker::manualOverrides() {
     // Используется только как fallback/переопределение, когда FileDescription
     // пустой, вводит в заблуждение, или для служебных псевдо-процессов трекера.
     static const QMap<QString, QString> map = {
-                                               {"__system_idle__", "Сон / простой системы"},
-                                               {"__afk__",         "Отошел от ПК"},
-                                               {"__unknown__",     "Неизвестное приложение"},
+                                                {"__system_idle__", tr("Сон / простой системы")},
+                                                {"__afk__",         tr("Отошел от ПК")},
+                                                {"__unknown__",     tr("Неизвестное приложение")},
 
                                                // Примеры программ, где метаданные exe часто отсутствуют или неинформативны
-                                               {"cmd.exe",         "Командная строка"},
-                                               {"explorer.exe",    "Проводник"},
+                                                {"cmd.exe",         tr("Командная строка")},
+                                                {"explorer.exe",    tr("Проводник")},
                                                };
     return map;
 }
@@ -357,7 +328,7 @@ QString screentimetracker::getFileDescription(const QString &exePath) {
 QString screentimetracker::fallbackName(const QString &processName) {
     QString name = processName;
     name.remove(".exe", Qt::CaseInsensitive);
-    if (name.isEmpty()) return "Неизвестное приложение";
+    if (name.isEmpty()) return tr("Неизвестное приложение");
 
     name.replace('_', ' ');
     name.replace('-', ' ');
@@ -420,7 +391,7 @@ void screentimetracker::refreshData() {
 void screentimetracker::loadDataFromDb() {
     if (!m_db.isOpen()) {
         qDebug() << "База данных не открыта";
-        lbTotalTime->setText("Ошибка загрузки данных");
+        lbTotalTime->setText(tr("Ошибка загрузки данных"));
         return;
     }
 
@@ -434,7 +405,7 @@ void screentimetracker::loadDataFromDb() {
 
     if (!ok) {
         qDebug() << "Ошибка запроса статистики:" << query.lastError().text();
-        lbTotalTime->setText("Ошибка загрузки данных");
+        lbTotalTime->setText(tr("Ошибка загрузки данных"));
         return;
     }
 
@@ -453,61 +424,5 @@ void screentimetracker::loadDataFromDb() {
         row++;
     }
 
-    lbTotalTime->setText("Общее время: " + formatDuration(grandTotal));
+    lbTotalTime->setText(tr("Общее время: ") + formatDuration(grandTotal));
 }
-
-// void screentimetracker::loadDataFromDb() {
-//     QString connectionName = "stats_connection";
-//     QString todayStr = QDate::currentDate().toString("yyyy-MM-dd");
-
-//     QSqlDatabase db;
-//     if (QSqlDatabase::contains(connectionName)) {
-//         db = QSqlDatabase::database(connectionName);
-//         db.close();
-//     } else {
-//         db = QSqlDatabase::addDatabase("QSQLITE", connectionName);
-//         // db.setDatabaseName(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/screentime.db");
-//         db.setDatabaseName(getDbPathForDate(todayStr));
-
-//     }
-
-//     if (!db.open()) {
-//         qDebug() << "Не удалось открыть БД для статистики:" << db.lastError().text();
-//         lbTotalTime->setText("Ошибка загрузки данных");
-//         return;
-//     }
-
-//     QSqlQuery query(db);
-//     bool ok = query.exec(
-//         "SELECT app_name, SUM(duration_seconds) AS total "
-//         "FROM screen_intervals "
-//         "GROUP BY app_name "
-//         "ORDER BY total DESC"
-//         );
-
-//     if (!ok) {
-//         qDebug() << "Ошибка запроса статистики:" << query.lastError().text();
-//         lbTotalTime->setText("Ошибка загрузки данных");
-//         db.close();
-//         return;
-//     }
-
-//     table->setRowCount(0);
-//     qint64 grandTotal = 0;
-//     int row = 0;
-
-//     while (query.next()) {
-//         QString appName = query.value("app_name").toString();
-//         qint64 totalSec = query.value("total").toLongLong();
-//         grandTotal += totalSec;
-
-//         table->insertRow(row);
-//         table->setItem(row, 0, new QTableWidgetItem(appName));
-//         table->setItem(row, 1, new QTableWidgetItem(formatDuration(totalSec)));
-//         row++;
-//     }
-
-//     lbTotalTime->setText("Общее время: " + formatDuration(grandTotal));
-
-//     db.close();
-// }

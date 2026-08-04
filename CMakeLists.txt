@@ -15,6 +15,7 @@ find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Multimedia)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Multimedia)
 find_package(Qt6 REQUIRED COMPONENTS Sql)
 find_package(Qt6 REQUIRED COMPONENTS Xml)
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
 
 set(PROJECT_SOURCES
         main.cpp
@@ -22,6 +23,12 @@ set(PROJECT_SOURCES
         mainwindow.h
         mainwindow.ui
 )
+
+set(TS_FILES
+    translations/BreakTime_ru.ts
+    translations/BreakTime_en.ts
+)
+
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
   if(WIN32)
@@ -33,6 +40,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         style.qrc
         ${app_icon_resource_windows}
         screentimetracker.h screentimetracker.cpp screentimetracker.ui
+        translations/translation.qrc
     )
 else()
   qt_add_executable(BreakTime
@@ -43,6 +51,12 @@ else()
       style.qrc
     )
   endif()
+
+  qt_add_translations(BreakTime
+      TS_FILES ${TS_FILES}
+      RESOURCE_PREFIX "/translations"
+  )
+
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET Breaktime APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
 #                 ${CMAKE_CURRENT_SOURCE_DIR}/android)

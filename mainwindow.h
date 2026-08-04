@@ -23,6 +23,8 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QLabel>
+#include <QTranslator>
+#include <QSettings>
 #include "breakwindows.h"
 #include "declensionSpinBox.h"
 #include "screentimetracker.h"
@@ -44,11 +46,6 @@ public:
 protected:
     void closeEvent(QCloseEvent * event) override;
 
-private slots:
-    void trayIconActivated(QSystemTrayIcon::ActivationReason reason);
-    void setTrayIconActions();
-    void showTrayIcon();
-
 signals:
     void breakTime(int breakMin);
 
@@ -61,11 +58,19 @@ private slots:
 
     void on_pb_dataBase_clicked();
 
-    // void on_pb_stats_clicked();
+    void on_pb_language_clicked();
+    void applyLanguage(const QString &langCode);
 
     void breaktimefunc();
 
     void stopSignal(bool timeStop);
+
+    void trayIconActivated(QSystemTrayIcon::ActivationReason reason);
+    void setTrayIconActions();
+    void showTrayIcon();
+
+protected:
+    void changeEvent(QEvent *event) override; // для обработки LanguageChange
 
 private:
     Ui::MainWindow *ui;
@@ -88,7 +93,7 @@ private:
     QPushButton *pb_start_stop;
     QPushButton *pb_reset;
     QToolButton *pb_dataBase;
-    QPushButton *pb_stats;
+    // QPushButton *pb_stats;
     QLabel *lb_planner;
     QLabel *lb_time;
     QLabel *lb_msgStatusBar;
@@ -107,5 +112,9 @@ private:
     int currentCycle = 0;
     int breakMins;
     int countTime;
+
+    QToolButton *pb_language;
+    QString currentLang;
+    QTranslator *translator;
 };
 #endif // MAINWINDOW_H
