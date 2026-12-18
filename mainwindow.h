@@ -45,6 +45,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent * event) override;
+    void changeEvent(QEvent *event) override; // для обработки LanguageChange
 
 signals:
     void breakTime(int breakMin);
@@ -59,7 +60,7 @@ private slots:
     void on_pb_dataBase_clicked();
 
     void on_pb_language_clicked();
-    void applyLanguage(const QString &langCode);
+
 
     void breaktimefunc();
 
@@ -69,8 +70,9 @@ private slots:
     void setTrayIconActions();
     void showTrayIcon();
 
-protected:
-    void changeEvent(QEvent *event) override; // для обработки LanguageChange
+private:
+    void applyLanguage(const QString &langCode);
+
 
 private:
     Ui::MainWindow *ui;
@@ -93,7 +95,6 @@ private:
     QPushButton *pb_start_stop;
     QPushButton *pb_reset;
     QToolButton *pb_dataBase;
-    // QPushButton *pb_stats;
     QLabel *lb_planner;
     QLabel *lb_time;
     QLabel *lb_msgStatusBar;
@@ -114,7 +115,7 @@ private:
     int countTime;
 
     QToolButton *pb_language;
-    QString currentLang;
-    QTranslator *translator;
+    QString currentLang = "ru";
+    QTranslator translator;
 };
 #endif // MAINWINDOW_H

@@ -128,8 +128,11 @@ MainWindow::MainWindow(QWidget *parent)
     te_repeats->setMaximumHeight(50);
 
     sb_repeats->setFixedSize(120, 50);
-    sb_repeats->setWordForms({tr("раз"), tr("раза"), tr("раз")});
+    // sb_repeats->setWordForms({tr("раз"),
+    //                           tr("раза"),
+    //                           tr("раз")});
     sb_repeats->setRange(1, 1440);
+    sb_repeats->setWordForms({tr("%n раз(а)", nullptr, sb_repeats->value())});
     QLineEdit *le_edit = sb_repeats->getlineEdit();
     if(le_edit){
         le_edit->setReadOnly(true);
@@ -197,6 +200,9 @@ MainWindow::MainWindow(QWidget *parent)
     connect(pb_dataBase, &QPushButton::clicked, this, &MainWindow::on_pb_dataBase_clicked);
     connect(this, &MainWindow::breakTime, breaktime, &breakWindows::timeforBreak);
     connect(breaktime, &breakWindows::timebreakstop, this, &MainWindow::stopSignal);
+
+    QSettings settings("F3lixxx", "BreakTime");
+    applyLanguage(settings.value("language", "ru").toString());
 }
 
 MainWindow::~MainWindow()
@@ -207,17 +213,12 @@ MainWindow::~MainWindow()
 
 void MainWindow::on_pb_language_clicked()
 {
-    QSettings settings("F3lixxx", "BreakTime");
-    QString currentLang = settings.value("language", "ru").toString();
-    QString newLang = (currentLang == "ru") ? "en" : "ru";
-
-    applyLanguage(newLang);
-    settings.setValue("language", newLang);
+    applyLanguage(currentLang == "ru" ? "en" : "ru");
 }
 
 void MainWindow::applyLanguage(const QString &langCode)
 {
-    static QTranslator *translator = nullptr;
+/*    static QTranslator *translator = nullptr;
 
     if (translator) {
         qApp->removeTranslator(translator);
@@ -239,8 +240,38 @@ void MainWindow::applyLanguage(const QString &langCode)
     }
 
     // Обновляем текст кнопки — показываем язык, на который МОЖНО переключиться
-    pb_language->setText(langCode == "ru" ? "EN" : "RU");
+    pb_language->setText(langCode == "ru" ? "EN" : "RU");*/
+
+        if (langCode == currentLang) {
+            pb_language->setText(currentLang == "ru" ? "EN" : "RU");
+            return;
+        }
+
+        if (langCode == "en") {
+            if (!translator.load(":/translations/BreakTime_en.qm")) {
+                qWarning() << "Ошибка загрузки перевода";
+                return;
+            }
+
+            if (!qApp->installTranslator(&translator)) {
+                qWarning() << "Ошибка установки переводчика";
+                return;
+            }
+        }
+        else {
+            qApp->removeTranslator(&translator);
+        }
+
+        currentLang = langCode;
+
+        pb_language->setText(currentLang == "ru" ? "EN" : "RU");
+
+        QSettings settings("F3lixxx", "BreakTime");
+        settings.setValue("language", currentLang);
+
+        qDebug() << "Установлен язык:" << currentLang;
 }
+
 
 void MainWindow::changeEvent(QEvent *event)
 {
@@ -253,7 +284,11 @@ void MainWindow::changeEvent(QEvent *event)
         te_break_time->setText(tr("Время перерыва: "));
         sb_work_time->setSuffix(tr("мин"));
         sb_break_time->setSuffix(tr("мин"));
-        sb_repeats->setWordForms({tr("раз"), tr("раза"), tr("раз")});
+
+        sb_repeats->setWordForms({tr("раз"),
+                                  tr("раза"),
+                                  tr("раз")
+        });
         pb_reset->setText(tr("Сброс"));
 
         if (running) {

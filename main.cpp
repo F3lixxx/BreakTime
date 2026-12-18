@@ -6,8 +6,6 @@
 #include <QDateTime>
 #include <QObject>
 #include <QDebug>
-#include <QTranslator>
-#include <QSettings>
 
 QDateTime startDateTime;
 
@@ -27,16 +25,6 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
     QApplication::setQuitOnLastWindowClosed(false);
-
-    QTranslator translator;
-    QSettings settings("F3lixxx", "BreakTime");
-    QString lang = settings.value("language", "ru").toString(); // язык по умолчанию — русский
-
-    if (lang != "ru") { // для русского перевод не нужен, он и так в коде
-        if (translator.load(":/translations/BreakTime_" + lang + ".qm")) {
-            a.installTranslator(&translator);
-        }
-    }
 
     QString startTime = QDateTime::currentDateTime().toString("hh:mm:ss dd-MM-yyyy");
 
