@@ -127,13 +127,12 @@ MainWindow::MainWindow(QWidget *parent)
     te_repeats->setMinimumHeight(50);
     te_repeats->setMaximumHeight(50);
 
-    sb_repeats->setFixedSize(120, 50);
-    // sb_repeats->setWordForms({tr("раз"),
-    //                           tr("раза"),
-    //                           tr("раз")});
+    sb_repeats->setFixedSize(130, 50);
     sb_repeats->setRange(1, 1440);
-    sb_repeats->setWordForms({tr("%n раз(а)", nullptr, sb_repeats->value())});
-    QLineEdit *le_edit = sb_repeats->getlineEdit();
+    sb_repeats->setWordForms([](int n){
+        return MainWindow::tr("%n раз", "repetitions", n).section(' ', 1);
+    });
+    QLineEdit *le_edit = sb_repeats->getLineEdit();
     if(le_edit){
         le_edit->setReadOnly(true);
     }
@@ -151,7 +150,7 @@ MainWindow::MainWindow(QWidget *parent)
     te_work_time->setMinimumHeight(50);
     te_work_time->setMaximumHeight(50);
 
-    sb_work_time->setFixedSize(120, 50);
+    sb_work_time->setFixedSize(130, 50);
     sb_work_time->setSuffix(tr("мин"));
     sb_work_time->setRange(1, 60);
     sb_work_time->setSingleStep(1);
@@ -169,7 +168,7 @@ MainWindow::MainWindow(QWidget *parent)
     te_break_time->setMinimumHeight(50);
     te_break_time->setMaximumHeight(50);
 
-    sb_break_time->setFixedSize(120, 50);
+    sb_break_time->setFixedSize(130, 50);
     sb_break_time->setSuffix(tr("мин"));
     sb_break_time->setRange(1, 60);
     sb_break_time->setSingleStep(1);
@@ -218,31 +217,7 @@ void MainWindow::on_pb_language_clicked()
 
 void MainWindow::applyLanguage(const QString &langCode)
 {
-/*    static QTranslator *translator = nullptr;
-
-    if (translator) {
-        qApp->removeTranslator(translator);
-        delete translator;
-        translator = nullptr;
-    }
-
-    if (langCode != "ru") { // для русского перевод не нужен — это язык по умолчанию в коде
-        translator = new QTranslator(qApp);
-        bool loaded = translator->load(":/translations/BreakTime_" + langCode + ".qm");
-        qDebug() << "Загрузка перевода" << langCode << "результат:" << loaded;
-        if (translator->load(":/translations/BreakTime_" + langCode + ".qm")) {
-            qApp->installTranslator(translator);
-            bool installed = qApp->installTranslator(translator);
-            qDebug() << "Установка транслятора:" << installed;
-        } else {
-            qDebug() << "Не удалось загрузить перевод для языка:" << langCode;
-        }
-    }
-
-    // Обновляем текст кнопки — показываем язык, на который МОЖНО переключиться
-    pb_language->setText(langCode == "ru" ? "EN" : "RU");*/
-
-        if (langCode == currentLang) {
+        /*if (langCode == currentLang) {
             pb_language->setText(currentLang == "ru" ? "EN" : "RU");
             return;
         }
@@ -260,7 +235,32 @@ void MainWindow::applyLanguage(const QString &langCode)
         }
         else {
             qApp->removeTranslator(&translator);
+        }*/
+
+        if(langCode == currentLang)
+            return;
+
+        QString path = ":translations/BreakTime_" + langCode + ".qm";
+
+        if(!QFile::exists(path)){
+            qWarning() <<  "Файл перевода не найден:" << path;
+            return;
         }
+
+        qApp->removeTranslator(&translator);
+
+        if (!translator.load(path)) {
+            currentLang.clear();
+            qWarning() << "Ошибка загрузки перевода:" << langCode;
+            return;
+        }
+
+        if (!qApp->installTranslator(&translator)) {
+            currentLang.clear();
+            qWarning() << "Ошибка установки переводчика";
+            return;
+        }
+
 
         currentLang = langCode;
 
@@ -276,7 +276,7 @@ void MainWindow::applyLanguage(const QString &langCode)
 void MainWindow::changeEvent(QEvent *event)
 {
     if (event->type() == QEvent::LanguageChange) {
-        // Переприменяем все строки — раз твой UI создаётся программно (не через .ui для MainWindow),
+        // Переприменяем все строки — UI создаётся программно (не через .ui для MainWindow),
         // нужно вручную обновить каждый текст
         lb_planner->setText(tr("Планировщик работы"));
         te_repeats->setText(tr("Количество перерывов: "));
@@ -285,10 +285,10 @@ void MainWindow::changeEvent(QEvent *event)
         sb_work_time->setSuffix(tr("мин"));
         sb_break_time->setSuffix(tr("мин"));
 
-        sb_repeats->setWordForms({tr("раз"),
-                                  tr("раза"),
-                                  tr("раз")
-        });
+        // sb_repeats->setWordForms({tr("раз"),
+        //                           tr("раза"),
+        //                           tr("раз")
+        // });
         pb_reset->setText(tr("Сброс"));
 
         if (running) {

@@ -5,90 +5,99 @@
     <name>MainWindow</name>
     <message>
         <location filename="../mainwindow.ui" line="14"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Debug/BreakTime_autogen/include/ui_mainwindow.h" line="51"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Release/BreakTime_autogen/include/ui_mainwindow.h" line="51"/>
         <source>MainWindow</source>
         <translation>MainWindow</translation>
     </message>
     <message>
         <location filename="../mainwindow.cpp" line="125"/>
-        <location filename="../mainwindow.cpp" line="251"/>
+        <location filename="../mainwindow.cpp" line="286"/>
         <source>Количество перерывов: </source>
         <translation>Number of breaks: </translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="131"/>
         <source>раз</source>
-        <translation>time</translation>
+        <translation type="vanished">time</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="131"/>
         <source>раза</source>
-        <translation>times</translation>
+        <translation type="vanished">times</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mainwindow.cpp" line="133"/>
+        <source>%n раз</source>
+        <comment>repetitions</comment>
+        <translation type="unfinished">
+            <numerusform>%n time</numerusform>
+            <numerusform>%n times</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="146"/>
-        <location filename="../mainwindow.cpp" line="252"/>
+        <location filename="../mainwindow.cpp" line="152"/>
+        <location filename="../mainwindow.cpp" line="287"/>
         <source>Время работы: </source>
         <translation>Work time: </translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="152"/>
-        <location filename="../mainwindow.cpp" line="170"/>
-        <location filename="../mainwindow.cpp" line="254"/>
-        <location filename="../mainwindow.cpp" line="255"/>
+        <location filename="../mainwindow.cpp" line="158"/>
+        <location filename="../mainwindow.cpp" line="176"/>
+        <location filename="../mainwindow.cpp" line="289"/>
+        <location filename="../mainwindow.cpp" line="290"/>
         <source>мин</source>
         <translation>min</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="164"/>
-        <location filename="../mainwindow.cpp" line="253"/>
+        <location filename="../mainwindow.cpp" line="170"/>
+        <location filename="../mainwindow.cpp" line="288"/>
         <source>Время перерыва: </source>
         <translation>Break time: </translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="178"/>
-        <location filename="../mainwindow.cpp" line="250"/>
+        <location filename="../mainwindow.cpp" line="184"/>
+        <location filename="../mainwindow.cpp" line="285"/>
         <source>Планировщик работы</source>
         <translation>Work Scheduler</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="187"/>
-        <location filename="../mainwindow.cpp" line="261"/>
-        <location filename="../mainwindow.cpp" line="329"/>
-        <location filename="../mainwindow.cpp" line="420"/>
+        <location filename="../mainwindow.cpp" line="193"/>
+        <location filename="../mainwindow.cpp" line="301"/>
+        <location filename="../mainwindow.cpp" line="369"/>
+        <location filename="../mainwindow.cpp" line="460"/>
         <source>Старт</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="188"/>
-        <location filename="../mainwindow.cpp" line="256"/>
+        <location filename="../mainwindow.cpp" line="194"/>
+        <location filename="../mainwindow.cpp" line="296"/>
         <source>Сброс</source>
         <translation>Reset</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="292"/>
+        <location filename="../mainwindow.cpp" line="332"/>
         <source>Восстановить</source>
         <translation>Restore</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="293"/>
+        <location filename="../mainwindow.cpp" line="333"/>
         <source>Выход</source>
         <translation>Exit</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="308"/>
+        <location filename="../mainwindow.cpp" line="348"/>
         <source>Break Time
 Настройте таймер!</source>
         <translation>Break Time Настройте таймер!</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="324"/>
+        <location filename="../mainwindow.cpp" line="364"/>
         <source>Break Time
 Осталось времени до перерыва: %1</source>
         <translation>Break Time Осталось времени до перерыва: %1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="259"/>
-        <location filename="../mainwindow.cpp" line="345"/>
+        <location filename="../mainwindow.cpp" line="299"/>
+        <location filename="../mainwindow.cpp" line="385"/>
         <source>Пауза</source>
         <translation>Pause</translation>
     </message>
@@ -102,41 +111,49 @@
         <source>Экранное время</source>
         <translation>Screen time</translation>
     </message>
+    <message numerus="yes">
+        <source>раз</source>
+        <comment>repetitions</comment>
+        <translation type="obsolete">
+            <numerusform>time</numerusform>
+            <numerusform>times</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../mainwindow.cpp" line="366"/>
+        <location filename="../mainwindow.cpp" line="406"/>
         <source>Продолжить</source>
         <translation>Continue</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="367"/>
+        <location filename="../mainwindow.cpp" line="407"/>
         <source>Break Time
 Таймер на паузе</source>
         <translation>Break Time
 Timer on pause</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="373"/>
+        <location filename="../mainwindow.cpp" line="413"/>
         <source>Редактирование отключено! нажмите &apos;Сброс&apos; что бы настроить заново таймер</source>
         <translation>Editing is disabled! Click Reset to &apos;Reset&apos; the timer</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="403"/>
+        <location filename="../mainwindow.cpp" line="443"/>
         <source>Информация</source>
         <translation>Information</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="403"/>
+        <location filename="../mainwindow.cpp" line="443"/>
         <source>Все циклы завершены, при необходимости настройте программу заново!</source>
         <translation>All cycles are completed, please re-configure the program if necessary!</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="421"/>
+        <location filename="../mainwindow.cpp" line="461"/>
         <source>Break Time
 Таймер сброшен, настройте и запустите таймер!</source>
         <translation>The timer has been reset, please set and start the timer!</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="424"/>
+        <location filename="../mainwindow.cpp" line="464"/>
         <source>Таймер сброшен! Настройте его сначала!</source>
         <translation>The timer has been reset! Please reset it again!</translation>
     </message>
@@ -145,6 +162,8 @@ Timer on pause</translation>
     <name>breakWindows</name>
     <message>
         <location filename="../breakwindows.ui" line="14"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Debug/BreakTime_autogen/include/ui_breakwindows.h" line="35"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Release/BreakTime_autogen/include/ui_breakwindows.h" line="35"/>
         <source>Dialog</source>
         <translation></translation>
     </message>
@@ -169,6 +188,8 @@ Timer on pause</translation>
     <name>screentimetracker</name>
     <message>
         <location filename="../screentimetracker.ui" line="14"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Debug/BreakTime_autogen/include/ui_screentimetracker.h" line="35"/>
+        <location filename="../build/Desktop_Qt_6_10_0_MinGW_64_bit-Release/BreakTime_autogen/include/ui_screentimetracker.h" line="35"/>
         <source>Dialog</source>
         <translation></translation>
     </message>
