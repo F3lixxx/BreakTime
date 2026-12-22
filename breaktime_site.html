@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Break Time — Break Timer for Productive Work</title>
+<style>
+  :root{
+    --bg:#1f2225;              /* Цвет программы */
+    --surface:#262b2f;
+    --surface-2:#2f353a;
+    --border:#3a4248;
+    --accent:#5a8b78;          /* Зелёный акцент */
+    --accent-2:#8fbc9d;        /* Светло-зелёный */
+    --accent-red:#b5656a;      /* Красный акцент */
+    --btn-start:#374c45;       /* Кнопка Старт/Пауза */
+    --btn-reset:#935654;       /* Кнопка Сброс */
+    --text:#e8ecf4;
+    --muted:#8a94a8;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;
+  }
+  a{color:var(--accent);text-decoration:none}
+  .container{max-width:1140px;margin:0 auto;padding:0 24px}
+
+  /* ===== HEADER ===== */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(31,34,37,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
+  .logo-icon{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--btn-start),var(--accent));
+    display:grid;place-items:center;font-size:18px;
+  }
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{color:var(--muted);font-size:15px;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-right{display:flex;align-items:center;gap:14px}
+  .lang-switcher{
+    display:flex;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:9px;padding:3px;
+  }
+  .lang-btn{
+    background:transparent;color:var(--muted);border:none;
+    padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;
+    cursor:pointer;transition:all .2s;
+  }
+  .lang-btn.active{background:var(--btn-start);color:#fff}
+  .lang-btn:hover:not(.active){color:var(--text)}
+  .nav-cta{
+    background:linear-gradient(135deg,var(--btn-start),var(--accent));
+    color:#fff!important;font-weight:600;padding:9px 18px;border-radius:10px;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(55,76,69,.5)}
+  @media(max-width:768px){.nav-links{display:none}}
+
+  /* ===== HERO ===== */
+  .hero{
+    padding:150px 0 80px;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(90,139,120,.18), transparent);
+    position:relative;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--border);
+    padding:6px 14px;border-radius:99px;font-size:13px;color:var(--muted);
+    margin-bottom:22px;
+  }
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+  h1{font-size:clamp(32px,4.4vw,52px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:20px}
+  h1 .grad{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{font-size:18px;color:var(--muted);margin-bottom:32px;max-width:520px}
+  .hero-buttons{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 26px;border-radius:12px;font-size:16px;font-weight:600;
+    transition:transform .15s,box-shadow .15s,background .2s;cursor:pointer;border:none;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--btn-start),var(--accent));color:#fff}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(55,76,69,.5)}
+  .btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+  .btn-secondary:hover{background:var(--surface-2);transform:translateY(-2px)}
+
+  /* Timer mockup — цвета приложения */
+  .timer-card{
+    background:var(--bg);border:1px solid var(--border);
+    border-radius:24px;padding:32px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(90,139,120,.15);
+    position:relative;
+  }
+  .timer-card::before{
+    content:'';position:absolute;inset:-1px;border-radius:24px;
+    background:linear-gradient(135deg,rgba(90,139,120,.35),transparent 50%);
+    z-index:-1;filter:blur(20px);opacity:.7;
+  }
+  .timer-card-header{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:24px;font-size:13px;color:var(--muted);
+  }
+  .timer-card-header .status{display:flex;align-items:center;gap:7px}
+  .timer-card-header .status .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--accent-2);
+    animation:pulse 1.5s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .timer-wrap{position:relative;width:220px;height:220px;margin:0 auto 20px}
+  .timer-wrap svg{transform:rotate(-90deg)}
+  .timer-ring-bg{stroke:var(--surface-2);stroke-width:10;fill:none}
+  .timer-ring-fg{stroke:url(#grad);stroke-width:10;fill:none;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+  .timer-time{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  }
+  .timer-mode{
+    text-align:center;font-size:14px;color:var(--accent-2);
+    text-transform:uppercase;letter-spacing:.08em;font-weight:600;
+  }
+  .timer-controls{display:flex;gap:10px;justify-content:center;margin-top:22px}
+  .timer-controls button{
+    width:48px;height:48px;border-radius:12px;font-size:18px;cursor:pointer;
+    color:#fff;border:none;transition:transform .15s,box-shadow .15s;
+  }
+  #btnToggle{background:var(--btn-start)}
+  #btnReset{background:var(--btn-reset)}
+  .timer-controls button:hover{transform:translateY(-2px)}
+  #btnToggle:hover{box-shadow:0 8px 20px rgba(55,76,69,.6)}
+  #btnReset:hover{box-shadow:0 8px 20px rgba(147,86,84,.6)}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:48px}
+    .hero{padding-top:120px}
+    .timer-card{max-width:360px;margin:0 auto}
+  }
+
+  /* ===== SECTIONS ===== */
+  section{padding:80px 0}
+  .section-head{text-align:center;margin-bottom:56px}
+  .section-tag{color:var(--accent-2);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+  h2{font-size:clamp(26px,3.2vw,38px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+  .section-sub{color:var(--muted);max-width:560px;margin:0 auto;font-size:17px}
+
+  /* Features */
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .feature{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:28px;transition:transform .2s,border-color .2s;
+  }
+  .feature:hover{transform:translateY(-4px);border-color:rgba(90,139,120,.5)}
+  .feature-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(90,139,120,.25),rgba(143,188,157,.1));
+    border:1px solid rgba(90,139,120,.35);
+    display:grid;place-items:center;font-size:22px;margin-bottom:18px;
+  }
+  .feature h3{font-size:18px;font-weight:700;margin-bottom:8px}
+  .feature p{color:var(--muted);font-size:15px}
+  @media(max-width:900px){.features-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.features-grid{grid-template-columns:1fr}}
+
+  /* Screenshots */
+  .screenshots-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .shot{
+    border-radius:var(--radius);overflow:hidden;position:relative;
+    border:1px solid var(--border);background:var(--bg);
+    aspect-ratio:16/10;display:grid;place-items:center;
+  }
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot .shot-caption{
+    position:absolute;left:14px;bottom:14px;
+    background:rgba(31,34,37,.85);border:1px solid var(--border);
+    padding:6px 12px;border-radius:8px;font-size:12px;color:var(--muted);
+    backdrop-filter:blur(6px);
+  }
+
+  /* CSS-мокапы приложения (можно заменить на реальные скриншоты) */
+  .app-mockup{
+    background:var(--bg);width:88%;height:88%;border-radius:12px;
+    border:1px solid var(--border);display:flex;flex-direction:column;
+    overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4);
+  }
+  .app-mockup-title{
+    padding:10px 14px;background:var(--surface-2);
+    border-bottom:1px solid var(--border);
+    font-size:12px;color:var(--muted);text-align:center;
+  }
+  .app-mockup-body{flex:1;padding:16px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .app-mockup-row{
+    display:flex;align-items:center;gap:8px;
+  }
+  .app-mockup-label{
+    flex:1;font-size:11px;color:var(--muted);text-align:center;
+    background:transparent;padding:6px 8px;border-radius:6px;
+  }
+  .app-mockup-input{
+    font-size:11px;color:var(--text);
+    background:var(--surface-2);border:1px solid var(--border);
+    padding:5px 10px;border-radius:6px;min-width:60px;text-align:center;
+  }
+  .app-mockup-timer{
+    text-align:center;font-size:18px;font-weight:700;color:var(--text);
+    padding:6px 0;
+  }
+  .app-mockup-buttons{display:flex;gap:6px;justify-content:center}
+  .app-mockup-btn{
+    flex:1;padding:7px 0;border-radius:6px;font-size:11px;font-weight:600;
+    text-align:center;color:#fff;
+  }
+  .app-mockup-btn-start{background:var(--btn-start)}
+  .app-mockup-btn-reset{background:var(--btn-reset)}
+
+  .app-mockup-break{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .app-mockup-break-text{
+    font-size:16px;font-weight:700;color:var(--accent-2);
+    padding:0 20px;
+  }
+  @media(max-width:768px){.screenshots-grid{grid-template-columns:1fr}}
+
+  /* Download */
+  .download-section{
+    background:linear-gradient(135deg,rgba(90,139,120,.1),transparent);
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  }
+  .download-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:22px;padding:48px;text-align:center;
+    max-width:680px;margin:0 auto;position:relative;overflow:hidden;
+  }
+  .download-card::before{
+    content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+    width:400px;height:400px;border-radius:50%;
+    background:radial-gradient(circle,rgba(90,139,120,.2),transparent 70%);
+  }
+  .download-card > *{position:relative}
+  .download-card h2{margin-bottom:12px}
+  .download-card p{color:var(--muted);margin-bottom:28px}
+  .download-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .dl-btn{
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface-2);border:1px solid var(--border);
+    padding:14px 22px;border-radius:12px;color:var(--text);
+    transition:all .2s;cursor:pointer;
+  }
+  .dl-btn:hover{border-color:var(--accent);background:rgba(90,139,120,.15);transform:translateY(-2px)}
+  .dl-btn.primary{
+    background:linear-gradient(135deg,var(--btn-start),var(--accent));
+    color:#fff;border-color:transparent;
+  }
+  .dl-btn.primary:hover{box-shadow:0 12px 32px rgba(55,76,69,.6)}
+  .dl-btn .icon{font-size:22px}
+  .dl-btn .info{text-align:left}
+  .dl-btn .info small{display:block;font-size:12px;opacity:.75}
+  .dl-btn .info strong{font-size:15px}
+  .version-note{margin-top:20px;font-size:13px;color:var(--muted)}
+
+  /* FAQ */
+  .faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .faq-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .faq-q{
+    width:100%;padding:20px 24px;background:none;border:none;
+    color:var(--text);font-size:16px;font-weight:600;text-align:left;
+    cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;
+    transition:background .2s;
+  }
+  .faq-q:hover{background:var(--surface-2)}
+  .faq-q .arrow{transition:transform .3s;color:var(--accent-2);font-size:18px}
+  .faq-item.open .faq-q .arrow{transform:rotate(45deg)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .faq-a-inner{padding:0 24px 22px;color:var(--muted);font-size:15px}
+  .faq-item.open .faq-a{max-height:400px}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:14px}
+  .footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .footer-links{display:flex;gap:22px;list-style:none}
+  .footer-links a{color:var(--muted);transition:color .2s}
+  .footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">
+      <span class="logo-icon">☕</span>
+      <span>Break Time</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features" data-i18n="nav_features">Возможности</a></li>
+      <li><a href="#screenshots" data-i18n="nav_screenshots">Скриншоты</a></li>
+      <li><a href="#faq" data-i18n="nav_faq">Вопросы</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a href="#download" class="nav-cta" data-i18n="nav_download">Скачать</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="badge">
+        <span class="dot"></span>
+        <span data-i18n="hero_badge">Для Windows • Бесплатно • Открытый код</span>
+      </div>
+      <h1>
+        <span data-i18n="hero_h1a">Работайте продуктивно.</span><br>
+        <span class="grad" data-i18n="hero_h1b">Отдыхайте вовремя.</span>
+      </h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Break Time — минималистичный таймер перерывов, который помогает
+        сохранять фокус и не забывать отдыхать. Настройте сессии —
+        программа сама напомнит о перерыве и заблокирует экран на время отдыха.
+      </p>
+      <div class="hero-buttons">
+        <a href="#download" class="btn btn-primary" data-i18n="hero_btn_download">⬇ Скачать бесплатно</a>
+        <a href="#features" class="btn btn-secondary" data-i18n="hero_btn_more">Узнать больше</a>
+      </div>
+    </div>
+
+    <!-- Timer mockup (цвета программы) -->
+    <div class="timer-card">
+      <div class="timer-card-header">
+        <span data-i18n="timer_session">Сессия работы</span>
+        <span class="status"><span class="dot"></span> <span data-i18n="timer_active">Активен</span></span>
+      </div>
+      <div class="timer-wrap">
+        <svg width="220" height="220" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5a8b78"/>
+              <stop offset="100%" stop-color="#8fbc9d"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-ring-bg" cx="110" cy="110" r="95"/>
+          <circle class="timer-ring-fg" id="ringFg" cx="110" cy="110" r="95" stroke-dasharray="597" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-time" id="timerTime">25:00</div>
+      </div>
+      <div class="timer-mode" id="timerMode">Фокус</div>
+      <div class="timer-controls">
+        <button id="btnToggle" title="Пауза">⏸</button>
+        <button id="btnReset" title="Сброс">↺</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-tag" data-i18n="feat_tag">Возможности</div>
+      <h2 data-i18n="feat_h2">Всё, что нужно для ритмичной работы</h2>
+      <p class="section-sub" data-i18n="feat_sub">
+        Простой, но продуманный набор функций — без лишнего и без отвлечений.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">🍅</div>
+        <h3 data-i18n="feat1_t">Метод Помодоро</h3>
+        <p data-i18n="feat1_d">Гибкая настройка времени работы (от 1 до 60 минут) и перерыва под ваш ритм.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔁</div>
+        <h3 data-i18n="feat2_t">Циклы перерывов</h3>
+        <p data-i18n="feat2_d">До 1440 повторений за одну сессию — от короткого спринта до целого рабочего дня.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🖥️</div>
+        <h3 data-i18n="feat3_t">Полноэкранный перерыв</h3>
+        <p data-i18n="feat3_d">Во время отдыха окно разворачивается на весь экран и не даёт отвлечься от перерыва.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔔</div>
+        <h3 data-i18n="feat4_t">Звуковые сигналы</h3>
+        <p data-i18n="feat4_d">Мягкое уведомление предупредит о конце сессии за 5 секунд до перерыва.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📌</div>
+        <h3 data-i18n="feat5_t">Системный трей</h3>
+        <p data-i18n="feat5_d">Программа сворачивается в трей и не мешает работе. Таймер всегда под рукой.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🛡️</div>
+        <h3 data-i18n="feat6_t">Экстренный выход</h3>
+        <p data-i18n="feat6_d">Комбинация Ctrl+Shift+E мгновенно вернёт контроль, если нужно срочно продолжить.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREENSHOTS ===== -->
+<section id="screenshots" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-tag" data-i18n="shot_tag">Интерфейс</div>
+      <h2 data-i18n="shot_h2">Выглядит чисто и понятно</h2>
+      <p class="section-sub" data-i18n="shot_sub">Ничего лишнего — только то, что помогает работать.</p>
+    </div>
+
+    <div class="screenshots-grid">
+      <!--
+        КАК ЗАМЕНИТЬ МОКАП НА РЕАЛЬНЫЙ СКРИНШОТ:
+        1. Создайте папку img/ рядом с index.html
+        2. Положите туда скриншот (например img/main.png)
+        3. Удалите блок <div class="app-mockup">...</div> ниже
+           и вставьте вместо него: <img src="img/main.png" alt="Main window">
+      -->
+      <div class="shot">
+        <div class="app-mockup">
+          <div class="app-mockup-title">Break Time</div>
+          <div class="app-mockup-body">
+            <div class="app-mockup-row">
+              <span class="app-mockup-label">Количество перерывов:</span>
+              <span class="app-mockup-input">1 раз</span>
+            </div>
+            <div class="app-mockup-row">
+              <span class="app-mockup-label">Время работы:</span>
+              <span class="app-mockup-input">25 мин</span>
+            </div>
+            <div class="app-mockup-row">
+              <span class="app-mockup-label">Время перерыва:</span>
+              <span class="app-mockup-input">5 мин</span>
+            </div>
+            <div class="app-mockup-timer">25:00</div>
+            <div class="app-mockup-buttons">
+              <div class="app-mockup-btn app-mockup-btn-start">Старт</div>
+              <div class="app-mockup-btn app-mockup-btn-reset">Сброс</div>
+            </div>
+          </div>
+        </div>
+        <div class="shot-caption" data-i18n="shot_main">Главное окно</div>
+      </div>
+
+      <div class="shot">
+        <div class="app-mockup app-mockup-break">
+          <div class="app-mockup-break-text">Осталось времени на перерыв: 04:35</div>
+        </div>
+        <div class="shot-caption" data-i18n="shot_break">Экран перерыва</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DOWNLOAD ===== -->
+<section id="download" class="download-section">
+  <div class="container">
+    <div class="download-card">
+      <h2 data-i18n="dl_h2">Готовы начать?</h2>
+      <p data-i18n="dl_sub">Скачайте Break Time и настройте свой первый цикл за минуту.</p>
+
+      <!--
+        КАК ДОБАВИТЬ ССЫЛКИ НА СКАЧИВАНИЕ:
+        Замените href="#" на прямую ссылку на файл.
+        Пример для GitHub Releases:
+        href="https://github.com/USER/breaktime/releases/download/v1.0/BreakTime-Setup.exe"
+      -->
+      <div class="download-buttons">
+        <a href="https://github.com/F3lixxx/BreakTime/releases" class="dl-btn primary">
+          <span class="icon">🪟</span>
+          <span class="info">
+            <strong data-i18n="dl_win">Скачать для Windows</strong>
+            <small data-i18n="dl_win_s">Установщик .exe • 64-bit</small>
+          </span>
+        </a>
+        <a href="#" class="dl-btn">
+          <span class="icon">🐧</span>
+          <span class="info">
+            <strong data-i18n="dl_linux">Linux</strong>
+            <small data-i18n="dl_linux_s">Скоро</small>
+          </span>
+        </a>
+        <a href="#" class="dl-btn">
+          <span class="icon">🍎</span>
+          <span class="info">
+            <strong data-i18n="dl_mac">macOS</strong>
+            <small data-i18n="dl_mac_s">Скоро</small>
+          </span>
+        </a>
+      </div>
+
+      <p class="version-note" data-i18n="dl_note">Версия 1.0 • Требуется Windows 10/11 • На базе Qt 6</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-tag" data-i18n="faq_tag">FAQ</div>
+      <h2 data-i18n="faq_h2">Частые вопросы</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q"><span data-i18n="faq1_q">Как работает программа?</span><span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner" data-i18n="faq1_a">
+          Вы задаёте количество циклов, время работы и время перерыва. После запуска программа отсчитывает рабочее время, а по его окончании открывает полноэкранное окно перерыва. Когда перерыв заканчивается, начинается следующий рабочий цикл.
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-i18n="faq2_q">Можно ли поставить таймер на паузу?</span><span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner" data-i18n="faq2_a">
+          Да. Кнопка «Старт/Пауза» останавливает и продолжает обратный отсчёт. При этом настройки блокируются от случайного изменения.
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-i18n="faq3_q">Что такое экстренный выход?</span><span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner" data-i18n="faq3_a">
+          Комбинация Ctrl+Shift+E — способ полностью закрыть приложение, если нужно срочно вернуться к работе во время перерыва. После подтверждения приложение завершится, и все настройки придётся задать заново.
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-i18n="faq4_q">Программа платная?</span><span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner" data-i18n="faq4_a">
+          Нет, Break Time — бесплатный проект с открытым исходным кодом.
+        </div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-i18n="faq5_q">На каких ОС работает?</span><span class="arrow">+</span></button>
+        <div class="faq-a"><div class="faq-a-inner" data-i18n="faq5_a">
+          Сейчас доступна версия для Windows. Программа написана на Qt, поэтому в будущем планируются сборки для Linux и macOS.
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container footer-inner">
+    <div data-i18n="foot_copy">© 2025 Break Time. Сделано с ☕ и Qt.</div>
+    <ul class="footer-links">
+      <li><a href="#" data-i18n="foot_github">GitHub</a></li>
+      <li><a href="#" data-i18n="foot_bug">Сообщить о баге</a></li>
+      <li><a href="#" data-i18n="foot_contact">Связаться</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+/* ===== СЛОВАРЬ ===== */
+const i18n = {
+  ru: {
+    nav_features:'Возможности', nav_screenshots:'Скриншоты', nav_faq:'Вопросы', nav_download:'Скачать',
+    hero_badge:'Для Windows • Бесплатно • Открытый код',
+    hero_h1a:'Работайте продуктивно.', hero_h1b:'Отдыхайте вовремя.',
+    hero_sub:'Break Time — минималистичный таймер перерывов, который помогает сохранять фокус и не забывать отдыхать. Настройте сессии — программа сама напомнит о перерыве и заблокирует экран на время отдыха.',
+    hero_btn_download:'⬇ Скачать бесплатно', hero_btn_more:'Узнать больше',
+    timer_session:'Сессия работы', timer_active:'Активен',
+    timer_mode_work:'Фокус', timer_mode_break:'Перерыв',
+    timer_pause:'Пауза', timer_reset:'Сброс',
+    feat_tag:'Возможности', feat_h2:'Всё, что нужно для ритмичной работы',
+    feat_sub:'Простой, но продуманный набор функций — без лишнего и без отвлечений.',
+    feat1_t:'Метод Помодоро', feat1_d:'Гибкая настройка времени работы (от 1 до 60 минут) и перерыва под ваш ритм.',
+    feat2_t:'Циклы перерывов', feat2_d:'До 1440 повторений за одну сессию — от короткого спринта до целого рабочего дня.',
+    feat3_t:'Полноэкранный перерыв', feat3_d:'Во время отдыха окно разворачивается на весь экран и не даёт отвлечься от перерыва.',
+    feat4_t:'Звуковые сигналы', feat4_d:'Мягкое уведомление предупредит о конце сессии за 5 секунд до перерыва.',
+    feat5_t:'Системный трей', feat5_d:'Программа сворачивается в трей и не мешает работе. Таймер всегда под рукой.',
+    feat6_t:'Экстренный выход', feat6_d:'Комбинация Ctrl+Shift+E мгновенно вернёт контроль, если нужно срочно продолжить.',
+    shot_tag:'Интерфейс', shot_h2:'Выглядит чисто и понятно', shot_sub:'Ничего лишнего — только то, что помогает работать.',
+    shot_main:'Главное окно', shot_break:'Экран перерыва',
+    dl_h2:'Готовы начать?', dl_sub:'Скачайте Break Time и настройте свой первый цикл за минуту.',
+    dl_win:'Скачать для Windows', dl_win_s:'Установщик .exe • 64-bit',
+    dl_linux:'Linux', dl_linux_s:'Скоро',
+    dl_mac:'macOS', dl_mac_s:'Скоро',
+    dl_note:'Версия 1.0 • Требуется Windows 10/11 • На базе Qt 6',
+    faq_tag:'FAQ', faq_h2:'Частые вопросы',
+    faq1_q:'Как работает программа?', faq1_a:'Вы задаёте количество циклов, время работы и время перерыва. После запуска программа отсчитывает рабочее время, а по его окончании открывает полноэкранное окно перерыва. Когда перерыв заканчивается, начинается следующий рабочий цикл.',
+    faq2_q:'Можно ли поставить таймер на паузу?', faq2_a:'Да. Кнопка «Старт/Пауза» останавливает и продолжает обратный отсчёт. При этом настройки блокируются от случайного изменения.',
+    faq3_q:'Что такое экстренный выход?', faq3_a:'Комбинация Ctrl+Shift+E — способ полностью закрыть приложение, если нужно срочно вернуться к работе во время перерыва. После подтверждения приложение завершится, и все настройки придётся задать заново.',
+    faq4_q:'Программа платная?', faq4_a:'Нет, Break Time — бесплатный проект с открытым исходным кодом.',
+    faq5_q:'На каких ОС работает?', faq5_a:'Сейчас доступна версия для Windows. Программа написана на Qt, поэтому в будущем планируются сборки для Linux и macOS.',
+    foot_copy:'© 2025 Break Time. Сделано с ☕ и Qt.',
+    foot_github:'GitHub', foot_bug:'Сообщить о баге', foot_contact:'Связаться'
+  },
+  en: {
+    nav_features:'Features', nav_screenshots:'Screenshots', nav_faq:'FAQ', nav_download:'Download',
+    hero_badge:'Windows • Free • Open source',
+    hero_h1a:'Work productively.', hero_h1b:'Rest on time.',
+    hero_sub:'Break Time is a minimalist break timer that helps you stay focused and remember to rest. Set up your sessions — the app reminds you when it\'s time for a break and locks the screen while you recharge.',
+    hero_btn_download:'⬇ Download free', hero_btn_more:'Learn more',
+    timer_session:'Work session', timer_active:'Active',
+    timer_mode_work:'Focus', timer_mode_break:'Break',
+    timer_pause:'Pause', timer_reset:'Reset',
+    feat_tag:'Features', feat_h2:'Everything you need for a steady rhythm',
+    feat_sub:'Simple yet thoughtful features — nothing extra, nothing distracting.',
+    feat1_t:'Pomodoro method', feat1_d:'Flexible work intervals (from 1 to 60 minutes) and breaks tuned to your rhythm.',
+    feat2_t:'Break cycles', feat2_d:'Up to 1440 repeats per session — from a quick sprint to a full work day.',
+    feat3_t:'Full-screen break', feat3_d:'During rest the window goes full screen and helps you actually step away from work.',
+    feat4_t:'Sound alerts', feat4_d:'A soft chime warns you 5 seconds before the break starts.',
+    feat5_t:'System tray', feat5_d:'Minimizes to the system tray and stays out of the way. The timer is always close.',
+    feat6_t:'Emergency exit', feat6_d:'Ctrl+Shift+E instantly restores control if you urgently need to get back to work.',
+    shot_tag:'Interface', shot_h2:'Clean and clear', shot_sub:'Nothing extra — only what helps you work.',
+    shot_main:'Main window', shot_break:'Break screen',
+    dl_h2:'Ready to start?', dl_sub:'Download Break Time and set up your first cycle in under a minute.',
+    dl_win:'Download for Windows', dl_win_s:'Installer .exe • 64-bit',
+    dl_linux:'Linux', dl_linux_s:'Coming soon',
+    dl_mac:'macOS', dl_mac_s:'Coming soon',
+    dl_note:'Version 1.0 • Windows 10/11 • Built with Qt 6',
+    faq_tag:'FAQ', faq_h2:'Frequently asked questions',
+    faq1_q:'How does the app work?', faq1_a:'You set the number of cycles, work time, and break time. When you press Start, the app counts down your work interval and then shows a full-screen break window. After the break ends, the next work cycle begins automatically.',
+    faq2_q:'Can I pause the timer?', faq2_a:'Yes. The Start/Pause button stops and resumes the countdown. While the timer is running, the settings are locked to avoid accidental changes.',
+    faq3_q:'What is emergency exit?', faq3_a:'Ctrl+Shift+E is a shortcut that fully closes the app if you urgently need to get back to work during a break. After you confirm, the app quits and you\'ll have to set everything up again.',
+    faq4_q:'Is the app free?', faq4_a:'Yes, Break Time is a free, open-source project.',
+    faq5_q:'Which operating systems are supported?', faq5_a:'A Windows version is available today. The app is built with Qt, so Linux and macOS builds are planned for the future.',
+    foot_copy:'© 2025 Break Time. Built with ☕ and Qt.',
+    foot_github:'GitHub', foot_bug:'Report a bug', foot_contact:'Contact'
+  }
+};
+
+/* ===== ЯЗЫК ===== */
+let currentLang = localStorage.getItem('bt_lang') || (navigator.language.startsWith('ru') ? 'ru' : 'en');
+
+function applyLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(i18n[lang][key] !== undefined) el.textContent = i18n[lang][key];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  localStorage.setItem('bt_lang', lang);
+  render();
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> applyLang(btn.dataset.lang));
+});
+
+/* ===== ТАЙМЕР ===== */
+const WORK = 25 * 60;
+const BREAK = 5 * 60;
+const CIRC = 2 * Math.PI * 95;
+let mode = 'work', timeLeft = WORK, running = true, lastTick = Date.now();
+
+const elTime = document.getElementById('timerTime');
+const elMode = document.getElementById('timerMode');
+const elRing = document.getElementById('ringFg');
+const btnToggle = document.getElementById('btnToggle');
+const btnReset = document.getElementById('btnReset');
+elRing.style.strokeDasharray = CIRC;
+
+function fmt(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return m+':'+sec;
+}
+
+function render(){
+  elTime.textContent = fmt(timeLeft);
+  elMode.textContent = i18n[currentLang][mode === 'work' ? 'timer_mode_work' : 'timer_mode_break'];
+  elMode.style.color = mode === 'work' ? '#8fbc9d' : '#b5656a';
+  const total = mode === 'work' ? WORK : BREAK;
+  elRing.style.strokeDashoffset = CIRC * (1 - timeLeft / total);
+  btnToggle.textContent = running ? '⏸' : '▶';
+  btnToggle.title = running ? i18n[currentLang].timer_pause : 'Play';
+  btnReset.title = i18n[currentLang].timer_reset;
+}
+
+function tick(){
+  const now = Date.now();
+  const dt = Math.floor((now - lastTick) / 1000);
+  if(dt >= 1){
+    lastTick = now;
+    if(running && timeLeft > 0){
+      timeLeft -= dt;
+      if(timeLeft < 0) timeLeft = 0;
+      if(timeLeft === 0){
+        if(mode === 'work'){ mode = 'break'; timeLeft = BREAK; }
+        else { mode = 'work'; timeLeft = WORK; }
+      }
+    }
+    render();
+  }
+  requestAnimationFrame(tick);
+}
+
+btnToggle.addEventListener('click', ()=>{ running = !running; lastTick = Date.now(); render(); });
+btnReset.addEventListener('click', ()=>{ mode='work'; timeLeft=WORK; running=true; lastTick=Date.now(); render(); });
+
+/* ===== FAQ ===== */
+document.querySelectorAll('.faq-q').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  });
+});
+
+/* ===== ИНИТ ===== */
+applyLang(currentLang);
+render();
+tick();
+</script>
+</body>
+</html>
