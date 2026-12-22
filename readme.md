@@ -17,7 +17,7 @@
 ![Окно Перерыва](./Screenshots/BreakWindow.png)
 
 ## Использование
-- Скачайте и разархивируйте приложение и запустите BreakTime.exe [последний релиз] (https://github.com/F3lixxx/BreakTime_V2/releases/tag/v1.0.0) 
+- Скачайте и разархивируйте приложение и запустите BreakTime.exe [последний релиз](https://github.com/F3lixxx/BreakTime/releases)
 
 1. Установите количество перерывов(1).
 2. Установите время работы в минутах(2).
@@ -26,30 +26,19 @@
 5. Если что то пошло не так, нажмите **Сброс**.
 6. По завершении рабочего таймера откроется окно на весь экран и начнётся таймер перерыва.
 7. По окончании перерыва можно продолжить сессию.
-8. Окно на перерыв нельзя закрыть через Alt+F4, Alt+Tab или Диспетчер задач.
+8.  Окно перерыва защищено от случайного закрытия (Alt+F4, Esc и т.п.).
+9. Для экстренного выхода используйте комбинацию Ctrl+Shift+E.
   
 ## Зачем это нужно?  
 По данным ВОЗ, каждый час за компьютером должен включать 5-минутный перерыв. Break Time V2 гарантирует, что вы не пропустите ни одного!   
 
+## История изменений
 
-# Changelog
-
-## [1.0.0] - 2025-05-23
-- Первая рабочая версия Break Time
-- Таймер работы и перерывов
-- Выбор количества перерывов
-- Звуковые уведомления (за 5 секунд до начала перерыва и за 5 секунд окончания перерыва)
-- Жёсткий режим (нельзя закрыть окно во время перерыва)
-
-## [Планы на 1.1.0]
-- Добавить возможность откладывать перерыв
-- Добавить логирование сессий
-- Горячие клавиши Старт/Пауза/Сброс 
-- Версия для Linux (планируется но не известно когда)
+Смотрите в разделе [Releases](https://github.com/F3lixxx/BreakTime/releases).
 
 ## Автор
 
-- **yenox**
+- **y3nox**
 
 ## Обратная связь
 
@@ -58,35 +47,9 @@
 
 - Telegram: **@y3nox**
 - Email: **y3nohx@gmail.com**
-- Telegram: **https://t.me/BreakTime_y3n** все новости и обновления будут дублироваться в эту группу! 
+- Telegram-канал: [BreakTime_y3n](https://t.me/BreakTime_y3n) все новости и обновления будут дублироваться в эту группу! 
 ---
 
 ## Лицензия
-
-BreakTime Non-Commercial Attribution License (BNAL)
-
-Copyright (c) 2025 @y3nox
-
-Permission is hereby granted to any person to use, copy, study, and modify this software for non-commercial purposes only, under the following conditions:
-
-Attribution
-All copies, modifications, and derivative works must clearly and visibly credit the original author:
-@y3nox
-
-Non-Commercial Use Only
-Commercial use of this software is strictly prohibited.
-“Commercial use” includes, but is not limited to:
-
-selling the software or distributing it for a fee,
-
-including it in paid products or subscription-based services,
-
-using it within a company or organization to generate profit,
-
-bundling it with any product that requires payment.
-
-No Resale
-You may not sell, sublicense, or otherwise commercially distribute this software or any derivative works.
-
-No Warranty
-This software is provided “as is”, without any warranties of any kind, express or implied.
+Проект распространяется под PolyForm Noncommercial License 1.0.0.
+Коммерческое использование запрещено. При распространении необходимо сохранять уведомление об авторстве.
