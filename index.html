@@ -172,18 +172,27 @@
   @media(max-width:600px){.features-grid{grid-template-columns:1fr}}
 
   /* Screenshots */
-  .screenshots-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .shot{
-    border-radius:var(--radius);overflow:hidden;position:relative;
-    border:1px solid var(--border);background:var(--bg);
-    aspect-ratio:16/10;display:grid;place-items:center;
+  #screenshots{padding-bottom:48px;scroll-margin-top:84px}
+  #screenshots .section-head{margin-bottom:28px}
+  .screenshots-grid{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:16px;
   }
-  .shot img{width:100%;height:100%;object-fit:contain;display:block;background:#1f2225}
+  .shot{
+    display:block;max-width:100%;padding:12px;border-radius:var(--radius);
+    border:1px solid var(--border);background:var(--bg);
+    cursor:zoom-in;
+  }
+  .shot:hover,.shot:focus-visible{border-color:var(--accent-2)}
+  .shot img{
+    display:block;margin:auto;
+    width:auto;height:auto;max-width:100%;
+    max-height:220px; /* Максимальная высота превью */
+    object-fit:contain;
+  }
   .shot .shot-caption{
-    position:absolute;left:14px;bottom:14px;
+    width:fit-content;margin:12px auto 0;
     background:rgba(31,34,37,.85);border:1px solid var(--border);
     padding:6px 12px;border-radius:8px;font-size:12px;color:var(--muted);
-    backdrop-filter:blur(6px);
   }
 
   /* CSS-мокапы приложения (можно заменить на реальные скриншоты) */
@@ -229,7 +238,6 @@
     font-size:16px;font-weight:700;color:var(--accent-2);
     padding:0 20px;
   }
-  @media(max-width:768px){.screenshots-grid{grid-template-columns:1fr}}
 
   /* Download */
   .download-section{
@@ -422,15 +430,15 @@
     </div>
 
     <div class="screenshots-grid">
-      <div class="shot">
-        <img src="Screenshots/MainUI.png" alt="Break Time — главное окно" loading="lazy">
+      <a class="shot" href="Screenshots/MainUI.png" target="_blank" rel="noopener">
+        <img src="Screenshots/MainUI.png" width="567" height="589" alt="Break Time — главное окно" loading="lazy">
         <div class="shot-caption" data-i18n="shot_main">Главное окно</div>
-      </div>
+      </a>
 
-      <div class="shot">
-        <img src="Screenshots/BreakWindow.png" alt="Break Time — экран перерыва" loading="lazy">
+      <a class="shot" href="Screenshots/BreakWindow.png" target="_blank" rel="noopener">
+        <img src="Screenshots/BreakWindow.png" width="1920" height="1080" alt="Break Time — экран перерыва" loading="lazy">
         <div class="shot-caption" data-i18n="shot_break">Экран перерыва</div>
-      </div>
+      </a>
     </div>
   </div>
 </section>
